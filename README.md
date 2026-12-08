@@ -16,7 +16,8 @@ python3 stresslab.py                       # compare 5 reward rules, 64 miners, 
 python3 stresslab.py --scenario sybil_heavy --miners 128 --rounds 500 --seed 42
 python3 stresslab.py --sweep --seeds 20 --format md     # multi-seed sweep, all scenarios
 python3 stresslab.py --sweep --html docs/index.html     # static dashboard
-python3 stresslab.py --defenses similarity_penalty=0.6,identity_cost=0.5,collusion_audit=0.3
+python3 stresslab.py --defense-fp 0.3   # honest-side false-positive cost of defenses
+--defenses similarity_penalty=0.6,identity_cost=0.5,collusion_audit=0.3
 python3 stresslab.py --validator-noise 0.05
 python3 stresslab.py --recommend            # best design per scenario, mean+tail scored
 python3 stresslab.py --validators 16 --colluding-validators 0.25

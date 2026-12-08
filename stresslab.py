@@ -38,7 +38,8 @@ def make_miners(n, mix, rng):
     return miners
 
 
-def run_round(miners, rng, copy_lag=0.85, defenses=None, validator_noise=0.0):
+def run_round(miners, rng, copy_lag=0.85, defenses=None, validator_noise=0.0,
+              defense_fp=0.0):
     """One scoring round. Returns per-miner observed score after defenses."""
     defenses = {**DEFAULT_DEFENSES, **(defenses or {})}
     honest_scores = [m["skill"] * rng.uniform(0.85, 1.0) for m in miners if m["strategy"] == "honest"]
@@ -49,6 +50,16 @@ def run_round(miners, rng, copy_lag=0.85, defenses=None, validator_noise=0.0):
         s = m["strategy"]
         if s == "honest":
             v = m["skill"] * rng.uniform(0.85, 1.0)
+            # False positives: defenses are not free. Similarity clustering
+            # flags honest near-duplicates, identity costs hit honest
+            # newcomers, audits occasionally zero an honest round. Without
+            # this term "turn every defense to max" always wins, which is
+            # a modelling artefact, not a design recommendation.
+            if defense_fp:
+                v *= 1.0 - 0.3 * defense_fp * defenses["similarity_penalty"]
+                v /= 1.0 + 0.2 * defense_fp * defenses["identity_cost"]
+                if rng.random() < defense_fp * defenses["collusion_audit"]:
+                    v *= 0.5
         elif s == "lazy":
             v = m["skill"] * rng.uniform(0.2, 0.5)
         elif s == "copycat":  # copies best honest answer, slightly degraded, near-zero cost
@@ -167,7 +178,7 @@ def stake_weighted_rewards(miners, scores, rule, validators, rng,
 def simulate(n=64, rounds=200, rule="proportional", seed=7, mix=None,
              defenses=None, validator_noise=0.0, validators=0,
              stake_concentration=1.2, colluding_validator_share=0.0,
-             kappa=0.5):
+             kappa=0.5, defense_fp=0.0):
     rng = random.Random(seed)
     mix = mix or SCENARIOS["baseline"]
     miners = make_miners(n, mix, rng)
@@ -175,7 +186,8 @@ def simulate(n=64, rounds=200, rule="proportional", seed=7, mix=None,
                             colluding_validator_share) if validators else [])
     earned = [0.0] * n
     for _ in range(rounds):
-        scores = run_round(miners, rng, defenses=defenses, validator_noise=validator_noise)
+        scores = run_round(miners, rng, defenses=defenses, validator_noise=validator_noise,
+                           defense_fp=defense_fp)
         if vals:
             rewards = stake_weighted_rewards(miners, scores, rule, vals, rng,
                                              kappa=kappa)
@@ -326,6 +338,8 @@ def main():
     ap.add_argument("--defenses", default="",
                     help="e.g. similarity_penalty=0.6,identity_cost=0.5,collusion_audit=0.3")
     ap.add_argument("--validator-noise", type=float, default=0.0)
+    ap.add_argument("--defense-fp", type=float, default=0.0,
+                    help="false-positive rate of defenses on honest miners (0..1)")
     ap.add_argument("--validators", type=int, default=0,
                     help="stake-weighted validators with consensus clip (0 = off)")
     ap.add_argument("--stake-concentration", type=float, default=1.2,
@@ -368,7 +382,8 @@ def main():
                         defenses=defenses, validator_noise=a.validator_noise,
                         validators=a.validators,
                         stake_concentration=a.stake_concentration,
-                        colluding_validator_share=a.colluding_validators) for r in rules]
+                        colluding_validator_share=a.colluding_validators,
+                        defense_fp=a.defense_fp) for r in rules]
     print(json.dumps(results, indent=2))
     best = min(results, key=lambda r: r["gaming_share"])
     print(f"\nLowest gaming leakage: {best['rule']} at {best['gaming_share']:.1%} of emission")

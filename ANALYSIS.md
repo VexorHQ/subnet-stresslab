@@ -97,6 +97,23 @@ On SN8 the top miner uid takes 71.3% of stake-weighted emission. These are
 single-epoch snapshots, not a judgment on those subnets: weight vectors
 rotate, and commit-reveal means stored vectors lag committed votes.
 
+## Defense false positives (20 seeds, baseline, proportional)
+
+Defenses are not free in production: similarity clustering flags honest
+near-duplicates, identity costs hit honest newcomers, audits occasionally
+zero an honest round. `--defense-fp` models that honest-side cost (default
+off, so every number above is unchanged).
+
+| Defenses | fp=0 | fp=0.3 | fp=0.6 |
+|---|---|---|---|
+| moderate (0.6/0.5/0.3) | 25.6% ± 4.3% | 28.2% ± 4.6% | 31.0% ± 4.9% |
+| max (0.9/1.0/0.5) | 20.0% ± 3.7% | 23.6% ± 4.2% | 28.1% ± 4.7% |
+
+Stronger defenses still win on leakage even at fp=0.6, but a third of
+their headline gain is eaten by false positives — and leakage alone does
+not price the honest output those false positives destroy. Tune defenses
+against your measured false-positive rate, not against fp=0.
+
 ## Limits
 
 Stylised miner strategies, not calibrated to a live subnet's scoring;

@@ -95,3 +95,13 @@ def test_replay_snapshot_math():
     assert out["validator_stake"]["nakamoto"] == 1
     assert out["emission_stake_weighted"]["top_miners"][0] == {"uid": 10, "share": 0.9}
     assert out["stake_vs_equal_tv_distance"] == 0.4
+
+def test_defense_fp_off_by_default_unchanged():
+    d = {"similarity_penalty": 0.6, "identity_cost": 0.5, "collusion_audit": 0.3}
+    assert simulate(seed=4, defenses=d) == simulate(seed=4, defenses=d, defense_fp=0.0)
+
+def test_defense_false_positives_raise_leakage():
+    d = {"similarity_penalty": 0.6, "identity_cost": 0.5, "collusion_audit": 0.3}
+    clean = [simulate(seed=s, defenses=d)["gaming_share"] for s in range(6)]
+    fp = [simulate(seed=s, defenses=d, defense_fp=0.6)["gaming_share"] for s in range(6)]
+    assert sum(fp) > sum(clean)
