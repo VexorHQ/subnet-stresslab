@@ -67,8 +67,40 @@ collusion-heavy 47.6%, p90 56.0%) — never a bare rule switch.
   mix roughly triples leakage under every rule. Who shows up matters more
   than how you split the pot.
 
+## Stake-weighted validators (20 seeds, baseline, proportional)
+
+16 validators, lognormal stake (log-sd 1.2), Yuma-style consensus clip
+kappa=0.5, per-validator observation noise 0.05:
+
+| Validator set | Gaming leakage (mean ± sd) |
+|---|---|
+| none (single scorer) | 35.8% ± 5.2% |
+| equal stake | 35.6% ± 5.2% |
+| concentrated stake | 35.6% ± 5.2% |
+| concentrated + 25% colluding validators | 36.7% ± 5.9% |
+| concentrated + 50% colluding validators | 38.7% ± 6.0% |
+
+Honest concentration does not create leakage; captured validators do, and
+concentration decides how much their capture is worth.
+
+## Real metagraph replay (live weights, fetched 2026-12-08, Taoswap public API)
+
+Snapshots committed in `data/`; reproduce offline with
+`python3 replay.py --snapshot data/sn8-snapshot.json`.
+
+| Subnet | Voters | Miners scored | Top validator stake | Nakamoto | Stake-vs-equal shift | Emission Gini |
+|---|---|---|---|---|---|---|
+| SN8 Vanta | 17 | 110 | 47.1% | 2 | 23.1% | 0.982 |
+| SN1 Apex | 10 | 8 | 76.4% | 1 | 4.4% | 0.675 |
+
+On SN8 the top miner uid takes 71.3% of stake-weighted emission. These are
+single-epoch snapshots, not a judgment on those subnets: weight vectors
+rotate, and commit-reveal means stored vectors lag committed votes.
+
 ## Limits
 
-Stylised strategies, not calibrated to a live subnet; scores are synthetic;
-no stake weighting, validator consensus, or registration burn dynamics yet.
-Treat outputs as relative comparisons between designs, not emission forecasts.
+Stylised miner strategies, not calibrated to a live subnet's scoring;
+validator bias is a simple multiplier, not learned behaviour; replay is a
+single snapshot per subnet, not epoch history; no registration-burn or
+deregistration dynamics yet. Treat simulation outputs as relative
+comparisons between designs, not emission forecasts.

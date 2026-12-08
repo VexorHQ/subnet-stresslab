@@ -19,10 +19,13 @@ python3 stresslab.py --sweep --html docs/index.html     # static dashboard
 python3 stresslab.py --defenses similarity_penalty=0.6,identity_cost=0.5,collusion_audit=0.3
 python3 stresslab.py --validator-noise 0.05
 python3 stresslab.py --recommend            # best design per scenario, mean+tail scored
+python3 stresslab.py --validators 16 --colluding-validators 0.25
+python3 replay.py --netuid 8                # replay live metagraph weights (public API, no key)
+python3 replay.py --snapshot data/sn8-snapshot.json   # offline, reproducible
 ```
 
 No dependencies, no network, no wallet. Deterministic per seed.
-Tests: `pytest tests -q` (11 tests).
+Tests: `pytest tests -q` (15 tests).
 
 ## What it models
 
@@ -36,7 +39,12 @@ clipped proportional (iterative water-filling cap), and sqrt-dampened.
 Optional defenses model countermeasures a subnet owner can deploy:
 answer-similarity penalties against copycats, identity costs against sybils,
 and random audits against colluding rings. Validator scoring noise is
-available as a knob.
+available as a knob. `--validators N` adds stake-weighted validators
+(lognormal stake, Yuma-style consensus clip at kappa=0.5, optional colluding
+validators biasing their vectors). `replay.py` fetches a live subnet's real
+validator weight vectors from the public keyless Taoswap API and replays
+stake-weighted vs equal-weight consensus; snapshots in `data/` make it
+reproducible offline.
 
 Output: emission share per strategy, per-miner earnings, total gaming
 leakage, and a Gini coefficient; sweeps report mean ± sd over seeds in
@@ -55,6 +63,14 @@ JSON, Markdown, or CSV, plus a self-contained HTML dashboard.
   proportional, with lower variance than any rule switch.
 - **Composition dominates.** Gaming-heavy populations roughly triple leakage
   under every rule.
+- **Stake concentration alone is not the leak.** Honest concentrated stake:
+  35.8% → 35.6% leakage. Colluding validators are: 36.7% at 25% colluding,
+  38.7% at 50% (16 validators, 20 seeds). Concentration multiplies validator
+  capture; it does not create gaming by itself.
+- **Real subnets are concentrated.** Replay of live weights (2026-12-08):
+  SN8 Vanta top validator holds 47.1% of voter stake (Nakamoto 2, 110 miners
+  scored, stake-vs-equal emission shift 23.1%); SN1 Apex top validator 76.4%
+  (Nakamoto 1).
 
 ## Who it is for
 
@@ -83,17 +99,16 @@ a full 20-seed, 5-scenario, 5-rule sweep finishes in ~20s.
 ## Go-to-market
 
 Free open-source CLI + dashboard first (adoption by subnet teams is the
-metric); hosted version later with metagraph snapshot import, weight
-replay, and saved design reports for subnet owners and validators.
+metric); hosted version later with saved design reports and scheduled
+replay monitoring for subnet owners and validators.
 Distribution: Bittensor Discord/GitHub, hackathon demo, subnet-owner
 outreach with a free stress report on their current mechanism.
 
 ## Roadmap
 
-- Stake-weighted validator consensus and registration-burn dynamics
+- Registration-burn and deregistration dynamics
 - Copycat detection via answer-similarity clustering on real outputs
-- Import a real subnet's metagraph snapshot and replay its weights
-- Interactive dashboard with live parameter sliders
+- Historical replay across epochs (today: single-snapshot replay)
 
 ## License
 

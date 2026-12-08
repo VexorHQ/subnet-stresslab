@@ -62,3 +62,36 @@ def test_defense_rows_monotonic_all_three():
     from stresslab import defense_rows
     rows = defense_rows(rounds=60, seeds=range(6))
     assert rows[-1]["gaming_mean"] < rows[0]["gaming_mean"]
+
+def test_stake_weighted_runs_and_bounds():
+    out = simulate(seed=5, validators=16, colluding_validator_share=0.25)
+    assert 0.0 <= out["gaming_share"] <= 1.0
+    assert abs(sum(d["emission_share"] for d in out["by_strategy"].values()) - 1.0) < 0.01
+
+def test_equal_stake_validators_deterministic():
+    a = simulate(seed=3, validators=8, stake_concentration=0.0)
+    b = simulate(seed=3, validators=8, stake_concentration=0.0)
+    assert a == b
+
+def test_colluding_validators_raise_leakage():
+    honest_vals = [simulate(seed=s, validators=16)["gaming_share"] for s in range(6)]
+    colluding_vals = [simulate(seed=s, validators=16,
+                               colluding_validator_share=0.5)["gaming_share"]
+                      for s in range(6)]
+    assert sum(colluding_vals) > sum(honest_vals)
+
+def test_replay_snapshot_math():
+    from replay import replay
+    snap = {"netuid": 1, "subnet": {"name": "Test"}, "fetched_at": "t",
+            "source": "fixture",
+            "voters": [
+                {"uid": 1, "stake": 90.0, "vtrust": 1.0, "is_validator": True,
+                 "entries": [{"uid": 10, "share": 1.0}]},
+                {"uid": 2, "stake": 10.0, "vtrust": 1.0, "is_validator": True,
+                 "entries": [{"uid": 11, "share": 1.0}]},
+            ]}
+    out = replay(snap)
+    assert out["validator_stake"]["top1_share"] == 0.9
+    assert out["validator_stake"]["nakamoto"] == 1
+    assert out["emission_stake_weighted"]["top_miners"][0] == {"uid": 10, "share": 0.9}
+    assert out["stake_vs_equal_tv_distance"] == 0.4

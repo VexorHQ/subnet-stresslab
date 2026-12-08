@@ -113,15 +113,74 @@ def reward_rule(scores, rule, temp=0.08, top_k=10, cap_mult=2.0):
     raise ValueError(rule)
 
 
+def make_validators(count, rng, concentration=1.2, colluding_share=0.0):
+    """Validators with lognormal stake (concentration = log-sd; 0 = equal).
+
+    A colluding validator inflates colluding-ring miners and deflates honest
+    ones in its own weight vector; how much that matters depends entirely on
+    its stake share, which is the point of modelling stake at all.
+    """
+    validators = []
+    for i in range(count):
+        stake = math.exp(rng.gauss(0.0, concentration)) if concentration else 1.0
+        validators.append({"stake": stake,
+                           "colluding": rng.random() < colluding_share})
+    return validators
+
+
+def stake_weighted_rewards(miners, scores, rule, validators, rng,
+                           kappa=0.5, validator_noise=0.05):
+    """Yuma-style aggregation: per-validator weight vectors, consensus clip.
+
+    Each validator observes noisy scores (colluding ones bias theirs), turns
+    them into a weight vector via the reward rule, then every entry is
+    clipped at the stake-weighted kappa-quantile across validators before
+    the stake-weighted sum. kappa=0.5 is the chain's usual median clip.
+    """
+    n = len(scores)
+    total_stake = sum(v["stake"] for v in validators) or 1.0
+    vectors = []
+    for v in validators:
+        observed = []
+        for m, s in zip(miners, scores):
+            x = s + rng.gauss(0.0, validator_noise)
+            if v["colluding"]:
+                x = x * 1.6 if m["strategy"] == "colluding" else x * 0.7
+            observed.append(max(0.0, min(1.0, x)))
+        vectors.append(reward_rule(observed, rule))
+    out = [0.0] * n
+    for i in range(n):
+        pairs = sorted((vectors[v][i], validators[v]["stake"])
+                       for v in range(len(validators)))
+        acc, clip = 0.0, pairs[-1][0]
+        for value, stake in pairs:
+            acc += stake / total_stake
+            if acc >= kappa:
+                clip = value
+                break
+        out[i] = sum(min(vectors[v][i], clip) * validators[v]["stake"]
+                     for v in range(len(validators))) / total_stake
+    tot = sum(out) or 1.0
+    return [x / tot for x in out]
+
+
 def simulate(n=64, rounds=200, rule="proportional", seed=7, mix=None,
-             defenses=None, validator_noise=0.0):
+             defenses=None, validator_noise=0.0, validators=0,
+             stake_concentration=1.2, colluding_validator_share=0.0,
+             kappa=0.5):
     rng = random.Random(seed)
     mix = mix or SCENARIOS["baseline"]
     miners = make_miners(n, mix, rng)
+    vals = (make_validators(validators, rng, stake_concentration,
+                            colluding_validator_share) if validators else [])
     earned = [0.0] * n
     for _ in range(rounds):
         scores = run_round(miners, rng, defenses=defenses, validator_noise=validator_noise)
-        rewards = reward_rule(scores, rule)
+        if vals:
+            rewards = stake_weighted_rewards(miners, scores, rule, vals, rng,
+                                             kappa=kappa)
+        else:
+            rewards = reward_rule(scores, rule)
         for i, r in enumerate(rewards):
             earned[i] += r
     total = sum(earned) or 1.0
@@ -267,6 +326,12 @@ def main():
     ap.add_argument("--defenses", default="",
                     help="e.g. similarity_penalty=0.6,identity_cost=0.5,collusion_audit=0.3")
     ap.add_argument("--validator-noise", type=float, default=0.0)
+    ap.add_argument("--validators", type=int, default=0,
+                    help="stake-weighted validators with consensus clip (0 = off)")
+    ap.add_argument("--stake-concentration", type=float, default=1.2,
+                    help="log-sd of validator stake; 0 = equal stake")
+    ap.add_argument("--colluding-validators", type=float, default=0.0,
+                    help="share of validators biasing weights to the ring")
     ap.add_argument("--sweep", action="store_true", help="multi-seed sweep over all scenarios")
     ap.add_argument("--seeds", type=int, default=20)
     ap.add_argument("--format", default="json", choices=("json", "md", "csv"))
@@ -300,7 +365,10 @@ def main():
         return
 
     results = [simulate(a.miners, a.rounds, r, a.seed, mix=SCENARIOS[a.scenario],
-                        defenses=defenses, validator_noise=a.validator_noise) for r in rules]
+                        defenses=defenses, validator_noise=a.validator_noise,
+                        validators=a.validators,
+                        stake_concentration=a.stake_concentration,
+                        colluding_validator_share=a.colluding_validators) for r in rules]
     print(json.dumps(results, indent=2))
     best = min(results, key=lambda r: r["gaming_share"])
     print(f"\nLowest gaming leakage: {best['rule']} at {best['gaming_share']:.1%} of emission")

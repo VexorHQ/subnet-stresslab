@@ -10,7 +10,7 @@
 ## Checklist sebelum final submit
 
 - [ ] Junes melihat repo + demo (checkpoint manusia)
-- [x] Video demo direkam (demo-video.mp4, 42 dtk) — upload publik pending
+- [x] Video demo v2 (demo-video-v2.mp4, narasi AI disclosed, NARRATION.md untuk rekam manusia) — upload publik pending
 - [ ] Teks submission final dari PITCH.md disesuaikan ke form HackQuest
 - [ ] Yes eksplisit Junes untuk final submit
 
@@ -22,6 +22,6 @@
 ## Teks form HackQuest (siap salin)
 Title: Subnet StressLab
 Tagline: Stress-test your subnet's incentive mechanism against copycats, sybils, and colluding rings before you burn TAO registering it.
-Description: Deterministic, dependency-free simulator of Bittensor subnet incentive design: 5 miner strategies, 5 population scenarios, 5 reward rules, 3 deployable defenses, validator noise, multi-seed sweep reporting gaming leakage as mean ± sd, plus a static dashboard. Findings: single-seed results mislead (softmax 64.6% one seed vs 38.5% ± 15.2% swept); top-k lowest mean leakage but worst tail (Gini 0.82); clipping redistributes rather than reduces leakage; defenses beat rule choice (35.8% → 25.6%). AI-assisted development, disclosed.
+Description: Deterministic, dependency-free stress tester for Bittensor subnet incentive design: 5 miner strategies, 5 population scenarios, 5 reward rules, 3 deployable defenses, stake-weighted validators with consensus clip, multi-seed sweep (mean ± sd, p90 tail), interactive dashboard, and live metagraph replay of real validator weight vectors via public API. Findings: single-seed results mislead (softmax 64.6% one seed vs 38.5% ± 15.2% swept); top-k lowest mean leakage but worst tail (Gini 0.82); clipping redistributes rather than reduces leakage; defenses beat rule choice (35.8% → 25.6%); honest stake concentration barely moves leakage (35.6%) while colluding validators raise it (38.7% at 50%); real SN8 replay shows top validator at 47.1% of voter stake, Nakamoto 2. AI-assisted development and AI demo narration, disclosed.
 Repo: https://github.com/VexorHQ/subnet-stresslab
 Demo: https://vexorhq.github.io/subnet-stresslab/

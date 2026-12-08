@@ -95,6 +95,22 @@ actually has to survive.</p>
 contrast, do not reduce leakage at all — they redistribute emission to other
 gaming strategies. Caps control concentration, not gaming.</p>
 
+<h2>Real metagraph replay</h2>
+<p class="note">Live validator weight vectors replayed from the public Taoswap API
+(snapshots committed in <code>data/</code>, fetched 2026-12-08). Stake-weighted
+consensus vs one-validator-one-vote on the same vectors:</p>
+<div class="panel" style="overflow-x:auto"><table>
+<thead><tr><th>Subnet</th><th>Voters</th><th>Miners scored</th><th>Top validator stake</th>
+<th>Nakamoto</th><th>Stake vs equal-weight shift</th><th>Emission Gini</th></tr></thead>
+<tbody>
+<tr><td>SN8 Vanta</td><td>17</td><td>110</td><td class="worst">47.1%</td><td>2</td><td>23.1%</td><td>0.982</td></tr>
+<tr><td>SN1 Apex</td><td>10</td><td>8</td><td class="worst">76.4%</td><td>1</td><td>4.4%</td><td>0.675</td></tr>
+</tbody></table></div>
+<p class="note">In simulation, honest stake concentration alone barely moves leakage
+(35.8% → 35.6%, 20 seeds); colluding validators do: 36.7% at 25% colluding,
+38.7% at 50%. Concentration is a risk multiplier, not the leak itself.
+Replay it: <code>python3 replay.py --netuid 8</code></p>
+
 <h2>Run it yourself</h2>
 <p class="note"><code>python3 stresslab.py --sweep --seeds 20 --format md</code> ·
 <code>python3 stresslab.py --recommend</code> ·
