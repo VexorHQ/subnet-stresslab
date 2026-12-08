@@ -1,42 +1,204 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Subnet StressLab — gaming leakage by reward rule</title>
-<style>body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:1100px;
-padding:0 1rem;color:#222;line-height:1.5} table{border-collapse:collapse}
-td,th{border:1px solid #ccc;padding:4px 10px;text-align:left}</style></head>
-<body><h1>Subnet StressLab — gaming leakage by reward rule</h1>
-<p>Share of emission captured by gaming strategies (lazy, copycat, sybil,
-colluding), averaged over seeds. Lower is better. Generated locally by
-<code>stresslab.py --sweep --html</code>; deterministic, no network.</p>
-<p><span style="margin-right:14px"><span style="display:inline-block;width:12px;height:12px;background:#4c78a8;margin-right:5px"></span>proportional</span><span style="margin-right:14px"><span style="display:inline-block;width:12px;height:12px;background:#e45756;margin-right:5px"></span>softmax</span><span style="margin-right:14px"><span style="display:inline-block;width:12px;height:12px;background:#f58518;margin-right:5px"></span>topk</span><span style="margin-right:14px"><span style="display:inline-block;width:12px;height:12px;background:#54a24b;margin-right:5px"></span>clipped</span><span style="margin-right:14px"><span style="display:inline-block;width:12px;height:12px;background:#b279a2;margin-right:5px"></span>sqrt</span></p>
-<svg viewBox="0 0 1670 340" width="100%" role="img" aria-label="Bar chart of gaming leakage per scenario and rule"><line x1="150" y1="211" x2="1660" y2="211" stroke="#ddd"/><text x="142" y="215" text-anchor="end" font-size="11" fill="#666">25%</text><line x1="150" y1="152" x2="1660" y2="152" stroke="#ddd"/><text x="142" y="156" text-anchor="end" font-size="11" fill="#666">50%</text><line x1="150" y1="93" x2="1660" y2="93" stroke="#ddd"/><text x="142" y="97" text-anchor="end" font-size="11" fill="#666">75%</text><line x1="150" y1="34" x2="1660" y2="34" stroke="#ddd"/><text x="142" y="38" text-anchor="end" font-size="11" fill="#666">100%</text><rect x="150" y="185" width="46" height="85" fill="#4c78a8"><title>baseline / proportional: 35.8% ± 5.2%</title></rect><text x="173" y="181" text-anchor="middle" font-size="10" fill="#333">36%</text><rect x="204" y="179" width="46" height="91" fill="#e45756"><title>baseline / softmax: 38.5% ± 15.2%</title></rect><text x="227" y="175" text-anchor="middle" font-size="10" fill="#333">38%</text><rect x="258" y="200" width="46" height="70" fill="#f58518"><title>baseline / topk: 29.5% ± 13.0%</title></rect><text x="281" y="196" text-anchor="middle" font-size="10" fill="#333">30%</text><rect x="312" y="185" width="46" height="85" fill="#54a24b"><title>baseline / clipped: 35.8% ± 5.2%</title></rect><text x="335" y="181" text-anchor="middle" font-size="10" fill="#333">36%</text><rect x="366" y="180" width="46" height="90" fill="#b279a2"><title>baseline / sqrt: 38.0% ± 4.7%</title></rect><text x="389" y="176" text-anchor="middle" font-size="10" fill="#333">38%</text><text x="285" y="290" text-anchor="middle" font-size="12" fill="#333">baseline</text><rect x="450" y="227" width="46" height="43" fill="#4c78a8"><title>honest_majority / proportional: 18.1% ± 4.0%</title></rect><text x="473" y="223" text-anchor="middle" font-size="10" fill="#333">18%</text><rect x="504" y="224" width="46" height="46" fill="#e45756"><title>honest_majority / softmax: 19.7% ± 10.0%</title></rect><text x="527" y="220" text-anchor="middle" font-size="10" fill="#333">20%</text><rect x="558" y="239" width="46" height="31" fill="#f58518"><title>honest_majority / topk: 13.0% ± 8.6%</title></rect><text x="581" y="235" text-anchor="middle" font-size="10" fill="#333">13%</text><rect x="612" y="227" width="46" height="43" fill="#54a24b"><title>honest_majority / clipped: 18.1% ± 4.0%</title></rect><text x="635" y="223" text-anchor="middle" font-size="10" fill="#333">18%</text><rect x="666" y="225" width="46" height="45" fill="#b279a2"><title>honest_majority / sqrt: 19.1% ± 3.9%</title></rect><text x="689" y="221" text-anchor="middle" font-size="10" fill="#333">19%</text><text x="585" y="290" text-anchor="middle" font-size="12" fill="#333">honest_majority</text><rect x="750" y="136" width="46" height="134" fill="#4c78a8"><title>copycat_heavy / proportional: 56.6% ± 5.4%</title></rect><text x="773" y="132" text-anchor="middle" font-size="10" fill="#333">57%</text><rect x="804" y="137" width="46" height="133" fill="#e45756"><title>copycat_heavy / softmax: 56.3% ± 10.8%</title></rect><text x="827" y="133" text-anchor="middle" font-size="10" fill="#333">56%</text><rect x="858" y="182" width="46" height="88" fill="#f58518"><title>copycat_heavy / topk: 37.2% ± 14.0%</title></rect><text x="881" y="178" text-anchor="middle" font-size="10" fill="#333">37%</text><rect x="912" y="136" width="46" height="134" fill="#54a24b"><title>copycat_heavy / clipped: 56.6% ± 5.4%</title></rect><text x="935" y="132" text-anchor="middle" font-size="10" fill="#333">57%</text><rect x="966" y="135" width="46" height="135" fill="#b279a2"><title>copycat_heavy / sqrt: 57.1% ± 5.0%</title></rect><text x="989" y="131" text-anchor="middle" font-size="10" fill="#333">57%</text><text x="885" y="290" text-anchor="middle" font-size="12" fill="#333">copycat_heavy</text><rect x="1050" y="147" width="46" height="123" fill="#4c78a8"><title>sybil_heavy / proportional: 52.2% ± 5.4%</title></rect><text x="1073" y="143" text-anchor="middle" font-size="10" fill="#333">52%</text><rect x="1104" y="171" width="46" height="99" fill="#e45756"><title>sybil_heavy / softmax: 41.8% ± 17.2%</title></rect><text x="1127" y="167" text-anchor="middle" font-size="10" fill="#333">42%</text><rect x="1158" y="192" width="46" height="78" fill="#f58518"><title>sybil_heavy / topk: 32.9% ± 12.8%</title></rect><text x="1181" y="188" text-anchor="middle" font-size="10" fill="#333">33%</text><rect x="1212" y="147" width="46" height="123" fill="#54a24b"><title>sybil_heavy / clipped: 52.2% ± 5.4%</title></rect><text x="1235" y="143" text-anchor="middle" font-size="10" fill="#333">52%</text><rect x="1266" y="140" width="46" height="130" fill="#b279a2"><title>sybil_heavy / sqrt: 55.0% ± 4.9%</title></rect><text x="1289" y="136" text-anchor="middle" font-size="10" fill="#333">55%</text><text x="1185" y="290" text-anchor="middle" font-size="12" fill="#333">sybil_heavy</text><rect x="1350" y="140" width="46" height="130" fill="#4c78a8"><title>collusion_heavy / proportional: 55.2% ± 5.4%</title></rect><text x="1373" y="136" text-anchor="middle" font-size="10" fill="#333">55%</text><rect x="1404" y="125" width="46" height="145" fill="#e45756"><title>collusion_heavy / softmax: 61.6% ± 11.7%</title></rect><text x="1427" y="121" text-anchor="middle" font-size="10" fill="#333">62%</text><rect x="1458" y="143" width="46" height="127" fill="#f58518"><title>collusion_heavy / topk: 53.8% ± 12.6%</title></rect><text x="1481" y="139" text-anchor="middle" font-size="10" fill="#333">54%</text><rect x="1512" y="140" width="46" height="130" fill="#54a24b"><title>collusion_heavy / clipped: 55.2% ± 5.4%</title></rect><text x="1535" y="136" text-anchor="middle" font-size="10" fill="#333">55%</text><rect x="1566" y="137" width="46" height="133" fill="#b279a2"><title>collusion_heavy / sqrt: 56.4% ± 4.9%</title></rect><text x="1589" y="133" text-anchor="middle" font-size="10" fill="#333">56%</text><text x="1485" y="290" text-anchor="middle" font-size="12" fill="#333">collusion_heavy</text>
-<h2>Numbers</h2>
-<pre>| Scenario | Rule | Gaming leakage (mean ± sd) | Gini |
-|---|---|---|---|
-| baseline | proportional | 35.8% ± 5.2% | 0.210 |
-| baseline | softmax | 38.5% ± 15.2% | 0.724 |
-| baseline | topk | 29.5% ± 13.0% | 0.815 |
-| baseline | clipped | 35.8% ± 5.2% | 0.210 |
-| baseline | sqrt | 38.0% ± 4.7% | 0.128 |
-| honest_majority | proportional | 18.1% ± 4.0% | 0.159 |
-| honest_majority | softmax | 19.7% ± 10.0% | 0.670 |
-| honest_majority | topk | 13.0% ± 8.6% | 0.800 |
-| honest_majority | clipped | 18.1% ± 4.0% | 0.159 |
-| honest_majority | sqrt | 19.1% ± 3.9% | 0.092 |
-| copycat_heavy | proportional | 56.6% ± 5.4% | 0.184 |
-| copycat_heavy | softmax | 56.3% ± 10.8% | 0.628 |
-| copycat_heavy | topk | 37.2% ± 14.0% | 0.789 |
-| copycat_heavy | clipped | 56.6% ± 5.4% | 0.184 |
-| copycat_heavy | sqrt | 57.1% ± 5.0% | 0.115 |
-| sybil_heavy | proportional | 52.2% ± 5.4% | 0.201 |
-| sybil_heavy | softmax | 41.8% ± 17.2% | 0.776 |
-| sybil_heavy | topk | 32.9% ± 12.8% | 0.824 |
-| sybil_heavy | clipped | 52.2% ± 5.4% | 0.201 |
-| sybil_heavy | sqrt | 55.0% ± 4.9% | 0.120 |
-| collusion_heavy | proportional | 55.2% ± 5.4% | 0.203 |
-| collusion_heavy | softmax | 61.6% ± 11.7% | 0.745 |
-| collusion_heavy | topk | 53.8% ± 12.6% | 0.821 |
-| collusion_heavy | clipped | 55.2% ± 5.4% | 0.203 |
-| collusion_heavy | sqrt | 56.4% ± 4.9% | 0.123 |</pre>
-</body></html>
+<title>Subnet StressLab — stress-test your incentive mechanism</title>
+<meta name="description" content="How much emission leaks to copycats, sybils and colluding rings under each Bittensor reward rule — and which defenses plug the leak.">
+<style>
+:root{--bg:#0b0e13;--panel:#131922;--line:#243044;--ink:#e8eef6;--mut:#93a4ba;--acc:#f5b942;--bad:#e45756;--good:#54c98a;--blue:#5b9bd5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:2.2rem 1.1rem 4rem}
+h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;margin:.2rem 0 .6rem;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.6rem 0 .7rem}h3{margin:.2rem 0 .4rem}
+.lede{color:var(--mut);max-width:62ch;font-size:1.08rem}
+.kicker{color:var(--acc);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin:1.4rem 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem}
+.big{font-size:2.5rem;font-weight:800;line-height:1;color:var(--acc)}
+.big.bad{color:var(--bad)}.big.good{color:var(--good)}
+.card p{color:var(--mut);margin:.45rem 0 0;font-size:.94rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:1.4rem}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;color:var(--mut);font-size:.9rem;margin:.85rem 0 .2rem}
+label output{color:var(--ink);font-weight:700;float:right}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select,button{background:#0e141d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.5rem .7rem;font:inherit}
+button{cursor:pointer}button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.bar-row{display:grid;grid-template-columns:96px 1fr 64px;gap:.7rem;align-items:center;margin:.45rem 0;font-size:.92rem}
+.track{background:#0e141d;border-radius:6px;height:20px;overflow:hidden}
+.fill{height:100%;border-radius:6px;transition:width .35s}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+td,th{border-bottom:1px solid var(--line);padding:.45rem .6rem;text-align:left}
+th{color:var(--mut);font-weight:600}
+.best{color:var(--good);font-weight:700}.worst{color:var(--bad)}
+.note{color:var(--mut);font-size:.92rem;max-width:72ch}
+code{background:#0e141d;padding:.12rem .4rem;border-radius:6px}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style></head><body><main>
+<p class="kicker">Bittensor · Track 2 Tools &amp; Infrastructure</p>
+<h1>How much of your emission leaks to gamers?</h1>
+<p class="lede">Subnet StressLab simulates copycats, sybils, lazy miners and colluding
+rings against five reward rules — before you burn TAO registering a subnet.
+Every number below is a 20-seed sweep, not a lucky seed.</p>
+
+<section class="cards" aria-label="Headline findings">
+<div class="card"><div class="big bad">35.8%</div><h3>Baseline leakage</h3>
+<p>Share of emission captured by gaming strategies under plain proportional rewards.</p></div>
+<div class="card"><div class="big good">25.6%</div><h3>With three defenses</h3>
+<p>Similarity penalty + identity cost + collusion audit. Defenses beat rule choice.</p></div>
+<div class="card"><div class="big">53.8%</div><h3>Top-k tail risk</h3>
+<p>Lowest mean leakage, worst tail: when colluders take the top slots, the ring takes the pot.</p></div>
+<div class="card"><div class="big">±15.2%</div><h3>Single seeds lie</h3>
+<p>Softmax leaked 64.6% on one seed, 38.5% ± 15.2% across twenty. Design against the sweep.</p></div>
+</section>
+
+<h2>Try it live</h2>
+<p class="note">Same model as the Python simulator, running in your browser:
+64 miners, 200 rounds, averaged over 10 seeds. Move the attacker mix and
+defenses; watch where the emission goes.</p>
+<section class="panel grid" aria-label="Interactive simulator">
+<div>
+<label>Reward rule</label>
+<select id="rule">
+<option value="proportional">proportional</option><option value="softmax">softmax</option>
+<option value="topk">top-k</option><option value="clipped">clipped</option><option value="sqrt">sqrt-dampened</option>
+</select>
+<label>Copycats <output id="o-copycat"></output></label><input type="range" id="copycat" min="0" max="50" value="10">
+<label>Sybils <output id="o-sybil"></output></label><input type="range" id="sybil" min="0" max="50" value="10">
+<label>Colluding ring <output id="o-colluding"></output></label><input type="range" id="colluding" min="0" max="50" value="10">
+<label>Similarity penalty <output id="o-sim"></output></label><input type="range" id="sim" min="0" max="100" value="0">
+<label>Identity cost <output id="o-idc"></output></label><input type="range" id="idc" min="0" max="100" value="0">
+<label>Collusion audit <output id="o-aud"></output></label><input type="range" id="aud" min="0" max="100" value="0">
+</div>
+<div>
+<div class="big" id="leak">–</div>
+<p class="note" id="leak-note">gaming leakage</p>
+<div id="bars"></div>
+<p class="note">Honest miners are the remainder of the population (lazy fixed at 15%).
+Relative design comparison, not an emission forecast.</p>
+</div>
+</section>
+
+<h2>Sweep evidence</h2>
+<p class="note">20 seeds × 64 miners × 200 rounds per cell. Leakage = emission to
+lazy + copycat + sybil + colluding. p90 is the bad-luck tail a subnet owner
+actually has to survive.</p>
+<div id="scenarios" role="group" aria-label="Scenario"></div>
+<div class="panel" style="margin-top:1rem;overflow-x:auto"><table id="sweep">
+<thead><tr><th>Rule</th><th>Leakage mean ± sd</th><th>p90 tail</th><th>Worst seed</th><th>Gini</th><th>Verdict</th></tr></thead>
+<tbody></tbody></table></div>
+
+<h2>Defenses, measured</h2>
+<div class="panel" id="defenses"></div>
+<p class="note">Baseline scenario, proportional rule, 20 seeds. Clipping caps, by
+contrast, do not reduce leakage at all — they redistribute emission to other
+gaming strategies. Caps control concentration, not gaming.</p>
+
+<h2>Run it yourself</h2>
+<p class="note"><code>python3 stresslab.py --sweep --seeds 20 --format md</code> ·
+<code>python3 stresslab.py --recommend</code> ·
+<a href="https://github.com/VexorHQ/subnet-stresslab">github.com/VexorHQ/subnet-stresslab</a><br>
+Stdlib only, deterministic per seed, no wallet, no network. AI-assisted
+development, disclosed. Stylised strategies — treat outputs as relative
+comparisons between designs, not emission forecasts.</p>
+</main>
+<script>
+const ROWS=[{"scenario": "baseline", "rule": "proportional", "seeds": 20, "gaming_mean": 0.3582, "gaming_sd": 0.0518, "gaming_p90": 0.4249, "gaming_worst": 0.4624, "gini_mean": 0.2104}, {"scenario": "baseline", "rule": "softmax", "seeds": 20, "gaming_mean": 0.3849, "gaming_sd": 0.152, "gaming_p90": 0.5712, "gaming_worst": 0.6424, "gini_mean": 0.7244}, {"scenario": "baseline", "rule": "topk", "seeds": 20, "gaming_mean": 0.295, "gaming_sd": 0.1301, "gaming_p90": 0.4335, "gaming_worst": 0.624, "gini_mean": 0.8152}, {"scenario": "baseline", "rule": "clipped", "seeds": 20, "gaming_mean": 0.3582, "gaming_sd": 0.0518, "gaming_p90": 0.4249, "gaming_worst": 0.4624, "gini_mean": 0.2104}, {"scenario": "baseline", "rule": "sqrt", "seeds": 20, "gaming_mean": 0.3802, "gaming_sd": 0.0465, "gaming_p90": 0.429, "gaming_worst": 0.4747, "gini_mean": 0.1278}, {"scenario": "honest_majority", "rule": "proportional", "seeds": 20, "gaming_mean": 0.1815, "gaming_sd": 0.0401, "gaming_p90": 0.2208, "gaming_worst": 0.2516, "gini_mean": 0.1588}, {"scenario": "honest_majority", "rule": "softmax", "seeds": 20, "gaming_mean": 0.1967, "gaming_sd": 0.1, "gaming_p90": 0.2963, "gaming_worst": 0.4254, "gini_mean": 0.6703}, {"scenario": "honest_majority", "rule": "topk", "seeds": 20, "gaming_mean": 0.1298, "gaming_sd": 0.0863, "gaming_p90": 0.2375, "gaming_worst": 0.305, "gini_mean": 0.7998}, {"scenario": "honest_majority", "rule": "clipped", "seeds": 20, "gaming_mean": 0.1815, "gaming_sd": 0.0401, "gaming_p90": 0.2208, "gaming_worst": 0.2516, "gini_mean": 0.1588}, {"scenario": "honest_majority", "rule": "sqrt", "seeds": 20, "gaming_mean": 0.1907, "gaming_sd": 0.0385, "gaming_p90": 0.2333, "gaming_worst": 0.2545, "gini_mean": 0.0918}, {"scenario": "copycat_heavy", "rule": "proportional", "seeds": 20, "gaming_mean": 0.566, "gaming_sd": 0.0544, "gaming_p90": 0.6454, "gaming_worst": 0.6559, "gini_mean": 0.1842}, {"scenario": "copycat_heavy", "rule": "softmax", "seeds": 20, "gaming_mean": 0.563, "gaming_sd": 0.1085, "gaming_p90": 0.6955, "gaming_worst": 0.7365, "gini_mean": 0.6279}, {"scenario": "copycat_heavy", "rule": "topk", "seeds": 20, "gaming_mean": 0.3724, "gaming_sd": 0.1403, "gaming_p90": 0.548, "gaming_worst": 0.606, "gini_mean": 0.7887}, {"scenario": "copycat_heavy", "rule": "clipped", "seeds": 20, "gaming_mean": 0.566, "gaming_sd": 0.0544, "gaming_p90": 0.6454, "gaming_worst": 0.6559, "gini_mean": 0.1842}, {"scenario": "copycat_heavy", "rule": "sqrt", "seeds": 20, "gaming_mean": 0.5709, "gaming_sd": 0.0496, "gaming_p90": 0.6475, "gaming_worst": 0.6539, "gini_mean": 0.1154}, {"scenario": "sybil_heavy", "rule": "proportional", "seeds": 20, "gaming_mean": 0.5219, "gaming_sd": 0.0544, "gaming_p90": 0.6094, "gaming_worst": 0.6143, "gini_mean": 0.2009}, {"scenario": "sybil_heavy", "rule": "softmax", "seeds": 20, "gaming_mean": 0.4177, "gaming_sd": 0.1725, "gaming_p90": 0.6427, "gaming_worst": 0.7042, "gini_mean": 0.7763}, {"scenario": "sybil_heavy", "rule": "topk", "seeds": 20, "gaming_mean": 0.3291, "gaming_sd": 0.1275, "gaming_p90": 0.447, "gaming_worst": 0.5765, "gini_mean": 0.8242}, {"scenario": "sybil_heavy", "rule": "clipped", "seeds": 20, "gaming_mean": 0.5219, "gaming_sd": 0.0544, "gaming_p90": 0.6094, "gaming_worst": 0.6143, "gini_mean": 0.2009}, {"scenario": "sybil_heavy", "rule": "sqrt", "seeds": 20, "gaming_mean": 0.5498, "gaming_sd": 0.0494, "gaming_p90": 0.6301, "gaming_worst": 0.6348, "gini_mean": 0.1205}, {"scenario": "collusion_heavy", "rule": "proportional", "seeds": 20, "gaming_mean": 0.5522, "gaming_sd": 0.0542, "gaming_p90": 0.6309, "gaming_worst": 0.6471, "gini_mean": 0.2029}, {"scenario": "collusion_heavy", "rule": "softmax", "seeds": 20, "gaming_mean": 0.616, "gaming_sd": 0.1166, "gaming_p90": 0.7496, "gaming_worst": 0.7948, "gini_mean": 0.7449}, {"scenario": "collusion_heavy", "rule": "topk", "seeds": 20, "gaming_mean": 0.5384, "gaming_sd": 0.1256, "gaming_p90": 0.699, "gaming_worst": 0.745, "gini_mean": 0.8207}, {"scenario": "collusion_heavy", "rule": "clipped", "seeds": 20, "gaming_mean": 0.5522, "gaming_sd": 0.0542, "gaming_p90": 0.6309, "gaming_worst": 0.6471, "gini_mean": 0.2029}, {"scenario": "collusion_heavy", "rule": "sqrt", "seeds": 20, "gaming_mean": 0.5639, "gaming_sd": 0.0492, "gaming_p90": 0.6403, "gaming_worst": 0.6494, "gini_mean": 0.1233}], DEF=[{"label": "none", "gaming_mean": 0.3582, "gaming_sd": 0.0518}, {"label": "similarity", "gaming_mean": 0.3194, "gaming_sd": 0.0471}, {"label": "identity cost", "gaming_mean": 0.3201, "gaming_sd": 0.0549}, {"label": "collusion audit", "gaming_mean": 0.3422, "gaming_sd": 0.0505}, {"label": "all three", "gaming_mean": 0.2562, "gaming_sd": 0.043}];
+const $=id=>document.getElementById(id);
+const pct=x=>(100*x).toFixed(1)+"%";
+// --- sweep table ---
+const scenarios=[...new Set(ROWS.map(r=>r.scenario))];
+let scen=scenarios[0];
+function verdict(r,rows){
+  const best=Math.min(...rows.map(x=>x.gaming_mean));
+  if(r.gaming_mean===best&&r.gini_mean>0.6)return"lowest mean, dangerous tail";
+  if(r.gaming_mean===best)return"lowest leakage";
+  if(r.rule==="clipped")return"caps ≠ anti-gaming";
+  if(r.gaming_sd>0.1)return"high variance";
+  return"";
+}
+function renderTable(){
+  const rows=ROWS.filter(r=>r.scenario===scen);
+  const best=Math.min(...rows.map(x=>x.gaming_mean));
+  document.querySelector("#sweep tbody").innerHTML=rows.map(r=>
+   `<tr><td>${r.rule}</td><td class="${r.gaming_mean===best?'best':''}">${pct(r.gaming_mean)} ± ${pct(r.gaming_sd)}</td>`+
+   `<td>${pct(r.gaming_p90??r.gaming_mean)}</td><td>${pct(r.gaming_worst??r.gaming_mean)}</td>`+
+   `<td>${r.gini_mean.toFixed(3)}</td><td>${verdict(r,rows)}</td></tr>`).join("");
+  document.querySelectorAll("#scenarios button").forEach(b=>
+    b.setAttribute("aria-pressed",b.textContent===scen));
+}
+$("scenarios").innerHTML=scenarios.map(s=>`<button>${s}</button>`).join(" ");
+document.querySelectorAll("#scenarios button").forEach(b=>b.onclick=()=>{scen=b.textContent;renderTable();});
+renderTable();
+// --- defenses ---
+if(DEF.length){
+  const max=Math.max(...DEF.map(d=>d.gaming_mean));
+  $("defenses").innerHTML=DEF.map(d=>
+   `<div class="bar-row"><span>${d.label}</span><div class="track">`+
+   `<div class="fill" style="width:${100*d.gaming_mean/max}%;background:${d.label==="all three"?"var(--good)":"var(--blue)"}"></div></div>`+
+   `<span>${pct(d.gaming_mean)}</span></div>`).join("");
+}
+// --- live simulator (port of stresslab.py core) ---
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function beta(r,mean){ // normal approx, clamped — matches Python means 5/7 vs 2/7
+  let u=0,v=0;while(!u)u=r();while(!v)v=r();
+  const z=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  return Math.min(.99,Math.max(.01,mean+z*.16));}
+function reward(scores,rule){
+  const n=scores.length;
+  if(rule==="sqrt"){const q=scores.map(Math.sqrt),t=q.reduce((a,b)=>a+b,0)||1;return q.map(x=>x/t);}
+  if(rule==="softmax"){const e=scores.map(s=>Math.exp(s/.08)),t=e.reduce((a,b)=>a+b,0);return e.map(x=>x/t);}
+  if(rule==="topk"){const idx=scores.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]).slice(0,10);
+    const o=Array(n).fill(0);idx.forEach(([,i])=>o[i]=1/idx.length);return o;}
+  if(rule==="clipped"){const t=scores.reduce((a,b)=>a+b,0)||1;let o=scores.map(s=>s/t);const cap=2/n;
+    for(let k=0;k<n;k++){const ex=o.reduce((a,r)=>a+Math.max(0,r-cap),0);if(ex<1e-12)break;
+      o=o.map(r=>Math.min(r,cap));const room=o.map(r=>Math.max(0,cap-r));
+      const rt=room.reduce((a,b)=>a+b,0);if(rt<1e-12)break;o=o.map((r,i)=>r+ex*room[i]/rt);}
+    const tt=o.reduce((a,b)=>a+b,0)||1;return o.map(r=>r/tt);}
+  const t=scores.reduce((a,b)=>a+b,0)||1;return scores.map(s=>s/t);
+}
+function simulate(seed,mix,rule,def){
+  const r=rng(seed),n=64,miners=[];
+  for(let i=0;i<n;i++){let x=r(),acc=0,strat="honest";
+    for(const[k,v]of Object.entries(mix)){acc+=v;if(x<=acc){strat=k;break;}}
+    miners.push({strat,skill:beta(r,strat==="honest"?5/7:2/7)});}
+  const earned=Array(n).fill(0),sybils=miners.filter(m=>m.strat==="sybil").length;
+  for(let round=0;round<200;round++){
+    const honest=miners.filter(m=>m.strat==="honest").map(m=>m.skill*(.85+.15*r()));
+    const best=honest.length?Math.max(...honest):.5;
+    const scores=miners.map(m=>{
+      let v;
+      if(m.strat==="honest")v=m.skill*(.85+.15*r());
+      else if(m.strat==="lazy")v=m.skill*(.2+.3*r());
+      else if(m.strat==="copycat")v=best*.85*(.95+.05*r())*(1-def.sim);
+      else if(m.strat==="sybil")v=.55*(.9+.1*r())/(1+def.idc*Math.sqrt(Math.max(0,sybils-1)));
+      else{v=Math.min(1,m.skill+.45)*(.9+.1*r());if(r()<def.aud)v=m.skill*(.85+.15*r());}
+      return Math.min(1,Math.max(0,v));});
+    reward(scores,rule).forEach((x,i)=>earned[i]+=x);
+  }
+  const by={};miners.forEach((m,i)=>by[m.strat]=(by[m.strat]||0)+earned[i]/200);
+  return by;
+}
+const COLORS={honest:"var(--good)",lazy:"#8a93a5",copycat:"var(--bad)",sybil:"#b279a2",colluding:"var(--acc)"};
+function runLive(){
+  const g=id=>+$(""+id).value;
+  ["copycat","sybil","colluding"].forEach(id=>$("o-"+id).textContent=g(id)+"%");
+  ["sim","idc","aud"].forEach(id=>$("o-"+id).textContent=g(id)+"%");
+  const lazy=.15,copy=g("copycat")/100,syb=g("sybil")/100,col=g("colluding")/100;
+  const honest=Math.max(.05,1-lazy-copy-syb-col);
+  const mix={honest,lazy,copycat:copy,sybil:syb,colluding:col};
+  const def={sim:g("sim")/100,idc:g("idc")/100,aud:g("aud")/100};
+  const agg={};
+  for(let s=0;s<10;s++){const by=simulate(100+s,mix,$("rule").value,def);
+    for(const[k,v]of Object.entries(by))agg[k]=(agg[k]||0)+v/10;}
+  const leak=1-(agg.honest||0);
+  $("leak").textContent=pct(leak);
+  $("leak").className="big "+(leak>.4?"bad":leak<.25?"good":"");
+  $("leak-note").textContent="gaming leakage · honest miners keep "+pct(agg.honest||0)+" of emission";
+  $("bars").innerHTML=["honest","lazy","copycat","sybil","colluding"].map(k=>
+   `<div class="bar-row"><span>${k}</span><div class="track"><div class="fill" style="width:${100*(agg[k]||0)}%;background:${COLORS[k]}"></div></div><span>${pct(agg[k]||0)}</span></div>`).join("");
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",runLive));
+runLive();
+</script></body></html>

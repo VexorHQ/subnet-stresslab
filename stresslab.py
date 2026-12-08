@@ -157,21 +157,29 @@ def sweep(n=64, rounds=200, seeds=range(20), rules=RULES, scenarios=None,
                              validator_noise=validator_noise) for s in seeds]
             gaming = [r["gaming_share"] for r in runs]
             ginis = [r["gini"] for r in runs]
+            ordered = sorted(gaming)
             rows.append({
                 "scenario": scen_name, "rule": rule, "seeds": len(gaming),
                 "gaming_mean": round(statistics.mean(gaming), 4),
                 "gaming_sd": round(statistics.pstdev(gaming), 4) if len(gaming) > 1 else 0.0,
+                # Tail risk: the bad-luck outcome an owner must survive,
+                # not just the average. p90 via nearest-rank.
+                "gaming_p90": round(ordered[min(len(ordered) - 1,
+                    math.ceil(0.9 * len(ordered)) - 1)], 4),
+                "gaming_worst": round(max(gaming), 4),
                 "gini_mean": round(statistics.mean(ginis), 4),
             })
     return rows
 
 
 def sweep_markdown(rows):
-    lines = ["| Scenario | Rule | Gaming leakage (mean ± sd) | Gini |",
-             "|---|---|---|---|"]
+    lines = ["| Scenario | Rule | Gaming leakage (mean ± sd) | p90 tail | Worst | Gini |",
+             "|---|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {r['scenario']} | {r['rule']} | "
-                     f"{r['gaming_mean']:.1%} ± {r['gaming_sd']:.1%} | {r['gini_mean']:.3f} |")
+                     f"{r['gaming_mean']:.1%} ± {r['gaming_sd']:.1%} | "
+                     f"{r.get('gaming_p90', r['gaming_mean']):.1%} | "
+                     f"{r.get('gaming_worst', r['gaming_mean']):.1%} | {r['gini_mean']:.3f} |")
     return "\n".join(lines)
 
 
@@ -183,60 +191,57 @@ def sweep_csv(rows):
     return buf.getvalue()
 
 
-def dashboard_html(rows, title="Subnet StressLab — gaming leakage by reward rule"):
-    """Self-contained static dashboard (inline SVG bars, no JS, no network)."""
-    scenarios = list(dict.fromkeys(r["scenario"] for r in rows))
-    rules = list(dict.fromkeys(r["rule"] for r in rows))
-    colors = {"proportional": "#4c78a8", "softmax": "#e45756", "topk": "#f58518",
-              "clipped": "#54a24b", "sqrt": "#b279a2"}
-    bar_w, gap, label_w, top = 46, 8, 150, 34
-    group_w = len(rules) * (bar_w + gap) + 30
-    width = label_w + group_w * len(scenarios) + 20
-    height = 340
-    plot_h = height - top - 70
-    parts = [f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" '
-             f'aria-label="Bar chart of gaming leakage per scenario and rule">']
-    for frac in (0.25, 0.5, 0.75, 1.0):
-        y = top + plot_h * (1 - frac)
-        parts.append(f'<line x1="{label_w}" y1="{y:.0f}" x2="{width-10}" y2="{y:.0f}" '
-                     f'stroke="#ddd"/><text x="{label_w-8}" y="{y+4:.0f}" '
-                     f'text-anchor="end" font-size="11" fill="#666">{frac:.0%}</text>')
-    lookup = {(r["scenario"], r["rule"]): r for r in rows}
-    for gi, scen in enumerate(scenarios):
-        gx = label_w + gi * group_w
-        for ri, rule in enumerate(rules):
-            r = lookup[(scen, rule)]
-            h = plot_h * r["gaming_mean"]
-            x = gx + ri * (bar_w + gap)
-            y = top + plot_h - h
-            parts.append(f'<rect x="{x}" y="{y:.0f}" width="{bar_w}" height="{h:.0f}" '
-                         f'fill="{colors.get(rule, "#888")}"><title>{scen} / {rule}: '
-                         f'{r["gaming_mean"]:.1%} ± {r["gaming_sd"]:.1%}</title></rect>')
-            parts.append(f'<text x="{x + bar_w/2:.0f}" y="{y-4:.0f}" text-anchor="middle" '
-                         f'font-size="10" fill="#333">{r["gaming_mean"]:.0%}</text>')
-        parts.append(f'<text x="{gx + group_w/2 - 15:.0f}" y="{top + plot_h + 20}" '
-                     f'text-anchor="middle" font-size="12" fill="#333">{scen}</text>')
-    legend = "".join(
-        f'<span style="margin-right:14px"><span style="display:inline-block;width:12px;'
-        f'height:12px;background:{colors.get(r, "#888")};margin-right:5px"></span>{r}</span>'
-        for r in rules)
-    return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<style>body{{font-family:system-ui,sans-serif;margin:2rem auto;max-width:1100px;
-padding:0 1rem;color:#222;line-height:1.5}} table{{border-collapse:collapse}}
-td,th{{border:1px solid #ccc;padding:4px 10px;text-align:left}}</style></head>
-<body><h1>{title}</h1>
-<p>Share of emission captured by gaming strategies (lazy, copycat, sybil,
-colluding), averaged over seeds. Lower is better. Generated locally by
-<code>stresslab.py --sweep --html</code>; deterministic, no network.</p>
-<p>{legend}</p>
-{''.join(parts)}
-<h2>Numbers</h2>
-<pre>{sweep_markdown(rows)}</pre>
-</body></html>
-"""
+def defense_rows(n=64, rounds=200, seeds=range(20)):
+    """Baseline leakage per defense (proportional rule), for the dashboard."""
+    variants = [
+        ("none", {}),
+        ("similarity", {"similarity_penalty": 0.6}),
+        ("identity cost", {"identity_cost": 0.5}),
+        ("collusion audit", {"collusion_audit": 0.3}),
+        ("all three", {"similarity_penalty": 0.6, "identity_cost": 0.5,
+                       "collusion_audit": 0.3}),
+    ]
+    out = []
+    for label, defenses in variants:
+        runs = [simulate(n, rounds, "proportional", seed=s, defenses=defenses)
+                for s in seeds]
+        gaming = [r["gaming_share"] for r in runs]
+        out.append({"label": label,
+                    "gaming_mean": round(statistics.mean(gaming), 4),
+                    "gaming_sd": round(statistics.pstdev(gaming), 4)})
+    return out
+
+
+def recommend(n=64, rounds=200, seeds=range(20)):
+    """Design recommendation per scenario, scored on mean + tail, not mean alone.
+
+    Score = mean leakage + 0.5 * p90 leakage + 0.1 * Gini. A rule that wins
+    on average but hands the pot to a colluding ring in the tail (top-k)
+    is penalised for exactly that.
+    """
+    rows = sweep(n, rounds, seeds=seeds)
+    defended = sweep(n, rounds, seeds=seeds, rules=("proportional",),
+                     defenses={"similarity_penalty": 0.6, "identity_cost": 0.5,
+                               "collusion_audit": 0.3})
+    for r in defended:
+        r["rule"] = "proportional+defenses"
+    recs = []
+    for scen in SCENARIOS:
+        cands = [r for r in rows + defended if r["scenario"] == scen]
+        for r in cands:
+            r["score"] = round(r["gaming_mean"] + 0.5 * r["gaming_p90"]
+                               + 0.1 * r["gini_mean"], 4)
+        best = min(cands, key=lambda r: r["score"])
+        recs.append({"scenario": scen, "recommended": best["rule"],
+                     "leakage_mean": best["gaming_mean"],
+                     "leakage_p90": best["gaming_p90"], "gini": best["gini_mean"],
+                     "score": best["score"]})
+    return recs
+
+
+def dashboard_html(rows, title=None):
+    from dashboard import dashboard_html as _html
+    return _html(rows, defense_rows())
 
 
 def parse_defenses(text):
@@ -265,10 +270,19 @@ def main():
     ap.add_argument("--sweep", action="store_true", help="multi-seed sweep over all scenarios")
     ap.add_argument("--seeds", type=int, default=20)
     ap.add_argument("--format", default="json", choices=("json", "md", "csv"))
+    ap.add_argument("--recommend", action="store_true",
+                    help="recommend a rule+defense design per scenario (mean+tail score)")
     ap.add_argument("--html", metavar="PATH", help="write static dashboard HTML (implies --sweep)")
     a = ap.parse_args()
     defenses = parse_defenses(a.defenses)
     rules = [r.strip() for r in a.rules.split(",") if r.strip()]
+
+    if a.recommend:
+        for r in recommend(a.miners, a.rounds, seeds=range(a.seeds)):
+            print(f"{r['scenario']:18s} -> {r['recommended']:26s} "
+                  f"leakage {r['leakage_mean']:.1%} (p90 {r['leakage_p90']:.1%}, "
+                  f"Gini {r['gini']:.3f})")
+        return
 
     if a.sweep or a.html:
         rows = sweep(a.miners, a.rounds, seeds=range(a.seeds), rules=rules,

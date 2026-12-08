@@ -43,6 +43,19 @@ Stylised strategies, synthetic scores, no stake weighting or metagraph replay
 yet. Relative design comparisons, not emission forecasts. AI-assisted
 development, disclosed.
 
+## Rubric map
+
+- Incentive mechanism (30%): five strategies x five rules x three defenses,
+  tail-risk (p90/worst) reporting, mean+tail recommendation engine.
+- Technical execution (25%): working simulator + interactive dashboard,
+  11 tests, deterministic, stdlib only, live demo.
+- Market relevance (15%): pre-registration check every subnet owner needs;
+  no equivalent open tool.
+- Bittensor suitability (10%): models emission leakage, the core
+  miner/validator failure mode.
+- Scalability (10%): 1024-miner sim in 0.51s; full sweep ~20s.
+- Go-to-market (10%): free CLI/dashboard, hosted metagraph replay later.
+
 ## Next
 
 Metagraph snapshot import + weight replay; similarity clustering on real

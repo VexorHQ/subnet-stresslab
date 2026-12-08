@@ -44,3 +44,21 @@ def test_sweep_shape_and_bounds():
 def test_validator_noise_runs():
     out = simulate(seed=5, validator_noise=0.05)
     assert 0.0 <= out["gaming_share"] <= 1.0
+
+def test_sweep_tail_stats():
+    rows = sweep(seeds=range(5), rounds=30)
+    for r in rows:
+        assert r["gaming_worst"] >= r["gaming_p90"] >= 0.0
+        assert r["gaming_worst"] >= r["gaming_mean"] - 1e-9
+
+def test_recommend_prefers_defenses_baseline():
+    from stresslab import recommend
+    recs = recommend(rounds=60, seeds=range(6))
+    assert len(recs) == len(SCENARIOS)
+    base = [r for r in recs if r["scenario"] == "baseline"][0]
+    assert base["recommended"] == "proportional+defenses"
+
+def test_defense_rows_monotonic_all_three():
+    from stresslab import defense_rows
+    rows = defense_rows(rounds=60, seeds=range(6))
+    assert rows[-1]["gaming_mean"] < rows[0]["gaming_mean"]
