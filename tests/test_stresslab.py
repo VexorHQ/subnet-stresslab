@@ -105,3 +105,68 @@ def test_defense_false_positives_raise_leakage():
     clean = [simulate(seed=s, defenses=d)["gaming_share"] for s in range(6)]
     fp = [simulate(seed=s, defenses=d, defense_fp=0.6)["gaming_share"] for s in range(6)]
     assert sum(fp) > sum(clean)
+
+def test_reward_rule_rejects_invalid_inputs():
+    import pytest
+    for scores, rule in [([], "proportional"), ([0.5, -0.1], "sqrt"),
+                         ([0.5, float("nan")], "proportional"),
+                         ([0.5], "bogus")]:
+        with pytest.raises(ValueError):
+            reward_rule(scores, rule)
+    with pytest.raises(ValueError):
+        reward_rule([0.5, 0.5], "softmax", temp=0)
+    with pytest.raises(ValueError):
+        reward_rule([0.5, 0.5], "topk", top_k=0)
+
+def test_simulate_rejects_invalid_inputs():
+    import pytest
+    bad = [dict(n=0), dict(rounds=0), dict(rule="bogus"),
+           dict(defenses={"similarity_penalty": 2.0}),
+           dict(defenses={"unknown_defense": 0.5}),
+           dict(defense_fp=1.5), dict(validator_noise=-0.1),
+           dict(validators=-1), dict(colluding_validator_share=1.5),
+           dict(mix={"honest": 0.5, "mystery": 0.5}),
+           dict(mix={"honest": 0.8, "copycat": 0.8})]
+    for kwargs in bad:
+        with pytest.raises(ValueError):
+            simulate(rounds=2, **kwargs) if "rounds" not in kwargs else simulate(**kwargs)
+
+def test_sweep_and_parse_defenses_reject_invalid():
+    import pytest
+    from stresslab import parse_defenses
+    with pytest.raises(ValueError, match="seed"):
+        sweep(seeds=range(0), rounds=2)
+    with pytest.raises(ValueError, match="rule"):
+        sweep(seeds=range(1), rounds=2, rules=("bogus",))
+    for text in ("similarity_penalty=2", "similarity_penalty",
+                 "similarity_penalty=abc", "nope=0.5"):
+        with pytest.raises(SystemExit):
+            parse_defenses(text)
+
+def test_dashboard_defenses_match_sweep_params():
+    import json, re
+    from stresslab import dashboard_html, defense_rows
+    html = dashboard_html([], n=16, rounds=10, seeds=range(2))
+    embedded = json.loads(re.search(r"DEF=(\[.*?\]);", html, re.S).group(1))
+    assert embedded == defense_rows(n=16, rounds=10, seeds=range(2))
+
+def test_replay_rejects_empty_or_negative():
+    import pytest
+    from replay import replay
+    base = {"netuid": 1, "subnet": {}, "voters": []}
+    with pytest.raises(ValueError):
+        replay(base)
+    bad = {"netuid": 1, "subnet": {}, "voters": [
+        {"uid": 1, "stake": -5.0, "entries": [{"uid": 2, "share": 1.0}]}]}
+    with pytest.raises(ValueError):
+        replay(bad)
+
+def test_cli_rejects_invalid_without_traceback():
+    import subprocess
+    root = os.path.join(os.path.dirname(__file__), "..")
+    for args in (["--miners", "0"], ["--rules", "bogus"],
+                 ["--sweep", "--seeds", "0"], ["--defense-fp", "2"]):
+        proc = subprocess.run([sys.executable, "stresslab.py", *args],
+                              cwd=root, capture_output=True, text=True)
+        assert proc.returncode != 0, args
+        assert "Traceback" not in proc.stderr, (args, proc.stderr)

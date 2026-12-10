@@ -25,7 +25,9 @@ python3 replay.py --snapshot data/sn8-snapshot.json   # offline, reproducible
 ```
 
 No dependencies, no network, no wallet. Deterministic per seed.
-Tests: `pytest tests -q` (15 tests).
+Tests: `pytest tests -q` (23 tests).
+Invalid inputs (unknown rule/defense, out-of-range knobs, empty sweep)
+are rejected with a clear error instead of a traceback or silent result.
 
 ## What it models
 

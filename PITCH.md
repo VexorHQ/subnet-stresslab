@@ -53,7 +53,8 @@ demo video, disclosed; human narration script in NARRATION.md.
 - Incentive mechanism (30%): five strategies x five rules x three defenses,
   tail-risk (p90/worst) reporting, mean+tail recommendation engine.
 - Technical execution (25%): working simulator + interactive dashboard,
-  15 tests, deterministic, stdlib only, live demo.
+  23 tests, deterministic, stdlib only, live demo,
+  invalid inputs rejected with clear errors.
 - Market relevance (15%): pre-registration check every subnet owner needs;
   no equivalent open tool.
 - Bittensor suitability (10%): models emission leakage, the core

@@ -83,7 +83,33 @@ def run_round(miners, rng, copy_lag=0.85, defenses=None, validator_noise=0.0,
     return scores
 
 
+def _check_unit(name, value):
+    if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+        raise ValueError(f"{name} must be between 0 and 1, got {value!r}")
+
+
+def _check_defenses(defenses):
+    unknown = set(defenses or ()) - set(DEFAULT_DEFENSES)
+    if unknown:
+        raise ValueError(f"unknown defense(s) {sorted(unknown)}; "
+                         f"choose from {sorted(DEFAULT_DEFENSES)}")
+    for name, value in (defenses or {}).items():
+        _check_unit(name, value)
+
+
 def reward_rule(scores, rule, temp=0.08, top_k=10, cap_mult=2.0):
+    if rule not in RULES:
+        raise ValueError(f"unknown rule {rule!r}; choose from {list(RULES)}")
+    if not scores:
+        raise ValueError("scores must not be empty")
+    if any(not math.isfinite(x) or x < 0 for x in scores):
+        raise ValueError("scores must be finite and non-negative")
+    if temp <= 0:
+        raise ValueError(f"temp must be positive, got {temp!r}")
+    if top_k < 1:
+        raise ValueError(f"top_k must be at least 1, got {top_k!r}")
+    if cap_mult <= 0:
+        raise ValueError(f"cap_mult must be positive, got {cap_mult!r}")
     n = len(scores)
     if rule == "proportional":
         tot = sum(scores) or 1.0
@@ -121,7 +147,6 @@ def reward_rule(scores, rule, temp=0.08, top_k=10, cap_mult=2.0):
             out = [r + excess * (rm / room_tot) for r, rm in zip(out, room)]
         total = sum(out) or 1.0
         return [r / total for r in out]
-    raise ValueError(rule)
 
 
 def make_validators(count, rng, concentration=1.2, colluding_share=0.0):
@@ -179,6 +204,33 @@ def simulate(n=64, rounds=200, rule="proportional", seed=7, mix=None,
              defenses=None, validator_noise=0.0, validators=0,
              stake_concentration=1.2, colluding_validator_share=0.0,
              kappa=0.5, defense_fp=0.0):
+    if n < 1:
+        raise ValueError(f"miners must be at least 1, got {n!r}")
+    if rounds < 1:
+        raise ValueError(f"rounds must be at least 1, got {rounds!r}")
+    if rule not in RULES:
+        raise ValueError(f"unknown rule {rule!r}; choose from {list(RULES)}")
+    _check_defenses(defenses)
+    _check_unit("defense_fp", defense_fp)
+    _check_unit("colluding_validator_share", colluding_validator_share)
+    if not math.isfinite(validator_noise) or validator_noise < 0:
+        raise ValueError(f"validator_noise must be non-negative, got {validator_noise!r}")
+    if validators < 0:
+        raise ValueError(f"validators must be non-negative, got {validators!r}")
+    if not math.isfinite(stake_concentration) or stake_concentration < 0:
+        raise ValueError("stake_concentration must be non-negative, "
+                         f"got {stake_concentration!r}")
+    if not 0.0 < kappa <= 1.0:
+        raise ValueError(f"kappa must be in (0, 1], got {kappa!r}")
+    if mix is not None:
+        unknown = set(mix) - set(STRATEGIES)
+        if unknown:
+            raise ValueError(f"unknown strategies {sorted(unknown)}; "
+                             f"choose from {list(STRATEGIES)}")
+        for name, share in mix.items():
+            _check_unit(f"mix[{name!r}]", share)
+        if sum(mix.values()) > 1.0 + 1e-9:
+            raise ValueError(f"mix shares must sum to at most 1, got {sum(mix.values())}")
     rng = random.Random(seed)
     mix = mix or SCENARIOS["baseline"]
     miners = make_miners(n, mix, rng)
@@ -220,6 +272,12 @@ def sweep(n=64, rounds=200, seeds=range(20), rules=RULES, scenarios=None,
     Single-seed numbers flatter whichever rule got lucky; the sweep is the
     number a subnet owner should design against.
     """
+    seeds = list(seeds)
+    if not seeds:
+        raise ValueError("sweep needs at least one seed")
+    if not rules or any(r not in RULES for r in rules):
+        raise ValueError(f"unknown rule(s) in {list(rules)}; choose from {list(RULES)}")
+    _check_defenses(defenses)
     scenarios = scenarios or SCENARIOS
     rows = []
     for scen_name, mix in scenarios.items():
@@ -310,9 +368,11 @@ def recommend(n=64, rounds=200, seeds=range(20)):
     return recs
 
 
-def dashboard_html(rows, title=None):
+def dashboard_html(rows, title=None, n=64, rounds=200, seeds=range(20)):
+    # Defense panel must use the same sweep parameters as the table,
+    # otherwise a custom --miners/--rounds dashboard mixes two experiments.
     from dashboard import dashboard_html as _html
-    return _html(rows, defense_rows())
+    return _html(rows, defense_rows(n=n, rounds=rounds, seeds=seeds))
 
 
 def parse_defenses(text):
@@ -320,11 +380,19 @@ def parse_defenses(text):
     if not text:
         return defenses
     for pair in text.split(","):
-        key, _, val = pair.partition("=")
+        key, sep, val = pair.partition("=")
         key = key.strip()
         if key not in defenses:
             raise SystemExit(f"unknown defense {key!r}; choose from {sorted(defenses)}")
-        defenses[key] = float(val)
+        if not sep:
+            raise SystemExit(f"defense {key!r} needs a value, e.g. {key}=0.5")
+        try:
+            value = float(val)
+        except ValueError:
+            raise SystemExit(f"defense {key!r} value {val!r} is not a number")
+        if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+            raise SystemExit(f"defense {key!r} must be between 0 and 1, got {value}")
+        defenses[key] = value
     return defenses
 
 
@@ -355,6 +423,17 @@ def main():
     a = ap.parse_args()
     defenses = parse_defenses(a.defenses)
     rules = [r.strip() for r in a.rules.split(",") if r.strip()]
+    if a.miners < 1 or a.rounds < 1 or a.seeds < 1:
+        ap.error("--miners, --rounds and --seeds must all be at least 1")
+    if not rules or any(r not in RULES for r in rules):
+        ap.error(f"unknown rule(s) in {a.rules!r}; choose from {list(RULES)}")
+    for name, value in (("--defense-fp", a.defense_fp),
+                        ("--colluding-validators", a.colluding_validators)):
+        if not 0.0 <= value <= 1.0:
+            ap.error(f"{name} must be between 0 and 1, got {value}")
+    if a.validator_noise < 0 or a.validators < 0 or a.stake_concentration < 0:
+        ap.error("--validator-noise, --validators and --stake-concentration "
+                 "must be non-negative")
 
     if a.recommend:
         for r in recommend(a.miners, a.rounds, seeds=range(a.seeds)):
@@ -368,7 +447,8 @@ def main():
                      defenses=defenses, validator_noise=a.validator_noise)
         if a.html:
             with open(a.html, "w", encoding="utf-8") as f:
-                f.write(dashboard_html(rows))
+                f.write(dashboard_html(rows, n=a.miners, rounds=a.rounds,
+                                       seeds=range(a.seeds)))
             print(f"dashboard written to {a.html}")
         if a.format == "md":
             print(sweep_markdown(rows))

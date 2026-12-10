@@ -66,7 +66,18 @@ def _gini(values):
 
 
 def replay(snapshot):
-    voters = [v for v in snapshot["voters"] if v["entries"]]
+    voters = [v for v in snapshot.get("voters", []) if v.get("entries")]
+    if not voters:
+        raise ValueError("snapshot has no voters with weight entries; "
+                         "nothing to replay")
+    for v in voters:
+        if not math.isfinite(v.get("stake", 0.0)) or v.get("stake", 0.0) < 0:
+            raise ValueError(f"voter {v.get('uid')} has invalid stake "
+                             f"{v.get('stake')!r}")
+        for e in v["entries"]:
+            if not math.isfinite(e.get("share", 0.0)) or e.get("share", 0.0) < 0:
+                raise ValueError(f"voter {v.get('uid')} has invalid share "
+                                 f"{e.get('share')!r}")
     stakes = sorted((v["stake"] for v in voters), reverse=True)
     total_stake = sum(stakes) or 1.0
     shares = [s / total_stake for s in stakes]
@@ -124,7 +135,11 @@ def main():
             with open(a.save, "w", encoding="utf-8") as f:
                 json.dump(snap, f, indent=1)
             print(f"snapshot saved to {a.save}")
-    print(json.dumps(replay(snap), indent=2))
+    try:
+        result = replay(snap)
+    except (ValueError, KeyError) as exc:
+        raise SystemExit(f"error: {exc}")
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
